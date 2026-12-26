@@ -7,6 +7,11 @@ $(function () {
     var value = $input.val() || '';
     $('#source-stats').text(value.length + ' CHARACTERS · ' + (value ? value.split(/\r\n|\r|\n/).length : 0) + ' LINES');
   }
+  window.addField = function () {
+    var el = $input[0], start = el.selectionStart, end = el.selectionEnd, value = $input.val();
+    $input.val(value.slice(0, start) + '[field]' + value.slice(end)).trigger('input');
+    el.focus(); el.setSelectionRange(start + 7, start + 7); run();
+  };
   function setStatus(message) { $('#save-status').text(message); }
   $input.on('input change', function () {
     updateStats();
