@@ -86,7 +86,7 @@
   window.run = function () {
     var source = $input.val() || '';
     $('#output').html(mode === 'html' ? sanitizeHTML(source) : processText(source));
-    $('#output span.sig').css('font-style', 'italic');
+    $('#output span.sig').css({'font-family':'Georgia, "Times New Roman", serif','font-style':'italic','font-weight':'600','letter-spacing':'.2px','text-decoration':'underline','text-decoration-style':'solid','text-underline-offset':'3px'});
     updateFields();
     applyPenSettings();
   };
@@ -134,11 +134,21 @@
     var p = getPenSettings();
     // Match the original simulator: pen style and ink colour affect the
     // rendered paper, not merely the placeholder label.
-    $('#output, #output *').css({
+    $('#output, #output *').not('span.sig').css({
       'font-family': p.family,
       'font-weight': p.weight,
       'font-style': p.style,
       'color': p.color
+    });
+    // [sign] is a semantic signature marker, not ordinary handwriting: preserve
+    // its distinct italic serif treatment regardless of selected pen preset.
+    $('#output span.sig').css({
+      'font-family':'Georgia, "Times New Roman", serif',
+      'font-style':'italic',
+      'font-weight':'600',
+      'letter-spacing':'.2px',
+      'text-decoration':'underline',
+      'text-underline-offset':'3px'
     });
     $('#output .write-prompt').css({
       'display':'inline',
@@ -148,7 +158,7 @@
     });
   }
     function applyTheme(theme) {
-    $('body').removeClass('dark-theme solarized-theme').addClass(theme === 'station' ? '' : theme);
+    $('body').removeClass('dark-theme solarized-theme light-theme').addClass(theme === 'station' ? '' : theme);
     $('body').attr('data-studio-theme', theme || 'station');
   }
   function applySettings() {
