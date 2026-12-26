@@ -12,9 +12,7 @@
   <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
   <script src="script/jquery-ui-1.12.1.custom/jquery-ui.js"></script>
   <script src="script/pen.js"></script>
-  <script src="script/settings.js"></script>
   <script src="script/credits.js"></script>
-  <script src="script/templates.js"></script>
   <script src="script/editor.js"></script>
 </head>
 <body class="studio">
@@ -33,7 +31,7 @@
     <aside class="sidebar">
       <section class="side-section">
         <div class="section-heading"><span>DOCUMENT LIBRARY</span><i class="fas fa-layer-group"></i></div>
-        <button class="library-trigger" id="load"><i class="fas fa-folder-tree"></i><span>Browse templates</span><i class="fas fa-chevron-down caret"></i></button>
+        <div class="library-actions"><button class="library-trigger" id="load" aria-expanded="false"><i class="fas fa-folder-tree"></i><span>Browse templates</span><i class="fas fa-chevron-down caret"></i></button><button class="manage-templates" id="manage-templates" title="Manage personal templates"><i class="fas fa-plus"></i></button></div>
         <ul id="template" class="template-menu"></ul>
         <p class="side-hint">Official forms and departmental paperwork.</p>
       </section>
@@ -65,7 +63,7 @@
     </aside>
 
     <section class="editor-column">
-      <div class="panel-topline"><div><span class="panel-kicker">01 / SOURCE</span><h1>Document editor</h1></div><span class="mode-chip"><i class="fas fa-code"></i> PENCODE</span></div>
+      <div class="panel-topline"><div><span class="panel-kicker">01 / SOURCE</span><h1>Document editor</h1></div><select id="editor-mode" class="mode-select" aria-label="Editor mode"><option value="pencode">Pencode</option><option value="html">HTML</option></select></div>
       <div class="editor-card">
         <div class="editor-toolbar">
           <span><i class="fas fa-terminal"></i> SOURCE INPUT</span>
@@ -93,8 +91,14 @@
     <div class="input-field"><input id="filled-checkbox" type="checkbox"><label for="filled-checkbox">Filled fields?</label></div>
     <div class="input-field"><label for="pen-style-select">Pen style</label><select id="pen-style-select"><option value="Verdana, sans-serif" selected>Pen</option><option value="Comic Sans MS, sans-serif">Crayon</option><option value="Segoe Script, sans-serif">Fancy</option></select></div>
     <div class="input-field"><label for="pen-color-select">Pen color</label><select id="pen-color-select"><option value="" selected>Black/Default</option><option value="#ff0000">Red</option><option value="#0000ff">Blue</option><option value="#00ff00">Green</option><option value="#ff00ff">Pink</option><option value="#ff9900">Orange</option><option value="#00ffff">Cyan</option><option value="">Invisible</option><option value="#1c1713">Fancy</option></select></div>
-    <div class="input-field"><label for="theme-select">UI theme</label><select id="theme-select"><option value="" selected>Station graphite</option><option value="solarized-theme">Solarized</option><option value="dark-theme">High contrast</option></select></div>
+    <div class="input-field"><label for="theme-select">UI theme</label><select id="theme-select"><option value="station" selected>Station graphite</option><option value="solarized-theme">Solarized</option><option value="dark-theme">High contrast</option></select></div>
   </div>
   <div id="credits-dialog" title="Contributors"><div id="credits"></div></div>
+  <div id="template-dialog" title="Personal template">
+    <label for="template-name">Template name</label><input id="template-name" type="text" maxlength="80" placeholder="e.g. Department report">
+    <label for="template-content">Template content</label><textarea id="template-content" rows="12" spellcheck="false"></textarea>
+    <div class="template-dialog-actions"><button id="template-delete" class="danger-button" type="button">Delete</button><span></span><button id="template-cancel" type="button">Cancel</button><button id="template-save" class="primary-button" type="button">Save template</button></div>
+    <p class="template-storage-note">Personal templates are stored in this browser only. Export them as a .txt file to back them up.</p>
+  </div>
 </body>
 </html>
