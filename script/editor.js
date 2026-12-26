@@ -75,33 +75,59 @@
     applyPenSettings();
   };
 
+  function getPenSettings() {
+    var s = safeRead(SETTINGS_KEY, {});
+    var style = s.penStyle || 'pen';
+    var color = s.penColor;
+    var preset = {
+      pen: {family:'Verdana, sans-serif', weight:'400', style:'normal', color:'#20252a'},
+      fountain: {family:'Segoe Script, cursive', weight:'400', style:'normal', color:'#1c1713'},
+      crayon: {family:'Comic Sans MS, cursive', weight:'700', style:'normal', color:'#20252a'},
+      pencil: {family:'Segoe Script, cursive', weight:'400', style:'italic', color:'#777777'},
+      marker: {family:'Arial, sans-serif', weight:'800', style:'normal', color:'#20252a'}
+    };
+    var result = preset[style] || preset.pen;
+    if (color === '__invisible__') result.color = 'transparent';
+    else if (color && color !== '__default__') result.color = color;
+    return result;
+  }
+
   function updateFields() {
     var settings = safeRead(SETTINGS_KEY, {});
+    var hasPen = settings.hasPen !== false;
     var $fields = $('#output .paper_field');
     $fields.each(function () {
-      var $field = $(this);
       var content = '';
       if (settings.filled) content += '<span class="sample-text">Lorem ipsum dolor sit amet</span>';
-      if (settings.hasPen) content += '<span class="write-prompt" title="Handwriting preview">write</span>';
-      $field.html(content);
+      if (hasPen) content += '<span class="write-prompt" title="Players in-game can click this field to write on the paper">write</span>';
+      $(this).html(content);
     });
-    // Do not append a global write prompt at the end of the document. The prompt
-    // belongs to each fillable field, which keeps it in the correct text flow.
-    $('#output .output-end').empty();
+    // The original simulator also exposes the writing prompt at the end of the
+    // sheet. Keep it: it is the paper's final clickable writing area, not stray text.
+    var $end = $('#output .output-end');
+    if ($end.length) {
+      $end.html(hasPen ? '<span class="write-prompt output-write" title="Writing area">write</span>' : '');
+    }
     if (typeof window.checkFieldCount === 'function') window.checkFieldCount();
+    applyPenSettings();
+    if ($.fn.tooltip) {
+      $('#output .write-prompt').tooltip({track:true});
+    }
   }
   window.updateFields = updateFields;
 
   function applyPenSettings() {
-    var s = safeRead(SETTINGS_KEY, {});
-    var family = s.penStyle || 'Verdana, sans-serif';
-    var color = s.penColor || '';
-    var ink = color === '__invisible__' ? 'transparent' : (color || '#20252a');
-    $('#output .paper_field, #output .paper_field *, #output .write-prompt, #output .sample-text')
-      .css({'font-family': family, 'color': ink});
+    var p = getPenSettings();
+    $('#output .write-prompt, #output .sample-text')
+      .css({
+        'font-family': p.family,
+        'font-weight': p.weight,
+        'font-style': p.style,
+        'color': p.color
+      });
   }
 
-  function applyTheme(theme) {
+    function applyTheme(theme) {
     $('body').removeClass('dark-theme solarized-theme').addClass(theme === 'station' ? '' : theme);
     $('body').attr('data-studio-theme', theme || 'station');
   }
@@ -109,8 +135,8 @@
     var s = safeRead(SETTINGS_KEY, {});
     $('#pen-checkbox').prop('checked', s.hasPen !== false);
     $('#filled-checkbox').prop('checked', !!s.filled);
-    $('#pen-style-select').val(s.penStyle || 'Verdana, sans-serif');
-    $('#pen-color-select').val(s.penColor || '');
+    $('#pen-style-select').val(s.penStyle || 'pen');
+    $('#pen-color-select').val(s.penColor || '__default__');
     $('#theme-select').val(s.theme || 'station');
     applyTheme(s.theme || 'station');
     updateFields();
@@ -120,8 +146,8 @@
     var s = {
       hasPen: $('#pen-checkbox').is(':checked'),
       filled: $('#filled-checkbox').is(':checked'),
-      penStyle: $('#pen-style-select').val(),
-      penColor: $('#pen-color-select').val(),
+      penStyle: $('#pen-style-select').val() || 'pen',
+      penColor: $('#pen-color-select').val() || '__default__',
       theme: $('#theme-select').val()
     };
     safeWrite(SETTINGS_KEY, s);
