@@ -4,6 +4,28 @@
   var TEMPLATE_KEY = 'ss13-paperwork-studio-templates-v1';
   var SETTINGS_KEY = 'ss13-paperwork-studio-settings-v1';
   var $input, mode = 'pencode', editingTemplateId = null, editingTemplateMode = 'pencode', builtins = {};
+  var legacyAddBlock = window.addBlock;
+  window.addBlock = function (type) {
+    if (mode !== 'html') { if (legacyAddBlock) legacyAddBlock(type); return; }
+    var tags = {
+      b:['<strong>','</strong>'], i:['<em>','</em>'], u:['<u>','</u>'],
+      center:['<div style="text-align:center">','</div>'],
+      list:['<ul><li>','</li></ul>'], table:['<table border="1"><tr><td>','</td></tr></table>'],
+      sign:['<span class="signature">','</span>'], large:['<span style="font-size:1.2em">','</span>'],
+      small:['<small>','</small>']
+    };
+    var pair = tags[type];
+    if (!pair && type === 'time') pair = ['<time>','</time>'];
+    if (!pair && type === 'date') pair = ['<time datetime="','">YYYY-MM-DD</time>'];
+    if (!pair) return;
+    var el = $input[0], start = el.selectionStart, end = el.selectionEnd, value = $input.val();
+    var selected = value.slice(start, end);
+    var replacement = pair[0] + selected + pair[1];
+    $input.val(value.slice(0, start) + replacement + value.slice(end)).trigger('input');
+    el.focus();
+    var caret = start + pair[0].length + selected.length + pair[1].length;
+    el.setSelectionRange(caret, caret);
+  };
 
   function safeRead(key, fallback) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
