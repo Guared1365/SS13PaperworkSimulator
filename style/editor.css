@@ -31,3 +31,53 @@ body[data-studio-theme="solarized-theme"] .tool-button,body[data-studio-theme="s
 #output .output-write{display:inline!important;white-space:nowrap;vertical-align:baseline}
 #output .paper_field{display:inline!important;white-space:nowrap;vertical-align:baseline;min-height:0}
 #output .paper_field .write-prompt,#output .paper_field .sample-text{display:inline!important;white-space:nowrap}
+
+/* Light / Paper theme */
+body[data-studio-theme="light-theme"]{--bg:#edf1f4;--panel:#fff;--panel2:#f5f7f9;--line:#d5dde3;--text:#24313a;--muted:#687985;background:#edf1f4;color:#24313a}
+body[data-studio-theme="light-theme"] .topbar,
+body[data-studio-theme="light-theme"] .sidebar,
+body[data-studio-theme="light-theme"] .preview-column{background:#f8fafb;color:#24313a}
+body[data-studio-theme="light-theme"] .topbar,
+body[data-studio-theme="light-theme"] .sidebar,
+body[data-studio-theme="light-theme"] .editor-column{border-color:#d5dde3}
+body[data-studio-theme="light-theme"] .brand,
+body[data-studio-theme="light-theme"] .panel-topline h1,
+body[data-studio-theme="light-theme"] .shortcut,
+body[data-studio-theme="light-theme"] .section-heading,
+body[data-studio-theme="light-theme"] .document-meta{color:#354650}
+body[data-studio-theme="light-theme"] .brand small,
+body[data-studio-theme="light-theme"] .side-hint,
+body[data-studio-theme="light-theme"] .sidebar-footer,
+body[data-studio-theme="light-theme"] .editor-note,
+body[data-studio-theme="light-theme"] .editor-footer,
+body[data-studio-theme="light-theme"] .editor-toolbar{color:#687985}
+body[data-studio-theme="light-theme"] .editor-card,
+body[data-studio-theme="light-theme"] #input{background:#fff;color:#26343d}
+body[data-studio-theme="light-theme"] #input::placeholder{color:#9aa6ae}
+body[data-studio-theme="light-theme"] .editor-toolbar,
+body[data-studio-theme="light-theme"] .editor-footer{border-color:#e1e6ea}
+body[data-studio-theme="light-theme"] .tool-button,
+body[data-studio-theme="light-theme"] .library-trigger,
+body[data-studio-theme="light-theme"] .icon-button{background:#fff;color:#344650;border-color:#d2dce2}
+body[data-studio-theme="light-theme"] .tool-button:hover,
+body[data-studio-theme="light-theme"] .library-trigger:hover,
+body[data-studio-theme="light-theme"] .icon-button:hover{background:#edf3f6;border-color:#b5c3cc}
+body[data-studio-theme="light-theme"] .shortcut kbd{background:#edf1f4;color:#43545f;border-color:#d5dde3}
+body[data-studio-theme="light-theme"] .paper-stage{background:#e5ebef;border-color:#cbd5dc}
+body[data-studio-theme="light-theme"] .paper-scroll{background:radial-gradient(ellipse at center,#fff 0%,#e5ebef 80%)}
+body[data-studio-theme="light-theme"] .paper-caption,
+body[data-studio-theme="light-theme"] .paper-bottom{color:#61717c;border-color:#d1dbe1}
+body[data-studio-theme="light-theme"] #template.template-menu{background:#fff;border-color:#d5dde3;box-shadow:0 12px 32px #22334422}
+body[data-studio-theme="light-theme"] #template .template-item,
+body[data-studio-theme="light-theme"] #template .template-group{color:#344650}
+body[data-studio-theme="light-theme"] #template .template-item:hover,
+body[data-studio-theme="light-theme"] #template .template-group:hover{background:#edf3f6}
+body[data-studio-theme="light-theme"] .mode-select{background:#fff;color:#344650;border-color:#cbd5dc}
+body[data-studio-theme="light-theme"] .ui-dialog{background:#fff!important;color:#24313a!important;border-color:#cbd5dc!important}
+body[data-studio-theme="light-theme"] .ui-dialog-titlebar{background:#edf2f5!important;color:#24313a!important}
+body[data-studio-theme="light-theme"] .ui-dialog-content{color:#24313a!important}
+body[data-studio-theme="light-theme"] .ui-dialog .ui-button{background:#f2f5f7!important;color:#24313a!important;border-color:#cbd5dc!important}
+body[data-studio-theme="light-theme"] #template-dialog input,
+body[data-studio-theme="light-theme"] #template-dialog textarea{background:#fff;color:#24313a;border-color:#cbd5dc}
+body[data-studio-theme="light-theme"] .template-storage-note{color:#687985}
+body[data-studio-theme="light-theme"] .panel-kicker{color:#996018}
