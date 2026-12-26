@@ -13,10 +13,12 @@ $(document).ready(function () {
 
     $('.controlgroup').controlgroup();
 
-    setTimeout(function () {
-        var hash = $(location).attr('hash');
-        loadFile((hash && hash.substring(1) + '.txt') || 'instructions.txt');
-    }, 100);
+    if (!$('body').hasClass('studio')) {
+        setTimeout(function () {
+            var hash = $(location).attr('hash');
+            loadFile((hash && hash.substring(1) + '.txt') || 'instructions.txt');
+        }, 100);
+    }
 
     $('.has-tooltip').tooltip();
 
