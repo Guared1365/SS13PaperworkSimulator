@@ -20,3 +20,8 @@ body[data-studio-theme="solarized-theme"] .topbar,body[data-studio-theme="solari
 body[data-studio-theme="solarized-theme"] .editor-card,body[data-studio-theme="solarized-theme"] #input{background:#002b36;color:#eee8d5}
 body[data-studio-theme="solarized-theme"] .tool-button,body[data-studio-theme="solarized-theme"] .library-trigger{background:#0b414d;color:#eee8d5}
 #template-dialog .ui-dialog-titlebar,#settings-dialog .ui-dialog-titlebar{background:#22323e}
+
+/* Handwriting preview presets */
+#output .write-prompt{display:inline-block;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;white-space:nowrap;line-height:1.25}
+#output .output-write{margin-left:2px}
+#output .sample-text{font-style:italic}
