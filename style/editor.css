@@ -81,3 +81,11 @@ body[data-studio-theme="light-theme"] #template-dialog input,
 body[data-studio-theme="light-theme"] #template-dialog textarea{background:#fff;color:#24313a;border-color:#cbd5dc}
 body[data-studio-theme="light-theme"] .template-storage-note{color:#687985}
 body[data-studio-theme="light-theme"] .panel-kicker{color:#996018}
+
+.template-category-picker{display:flex;gap:8px;align-items:center}
+.template-category-picker select{flex:1;min-width:0;padding:9px;border:1px solid #40515c;border-radius:5px;background:#111c24;color:#e7edf1;font:11px 'DM Mono',monospace}
+.template-category-picker button{padding:9px 10px;border:1px solid #72552f;border-radius:5px;background:#332a20;color:#efbd69;white-space:nowrap;cursor:pointer;font-size:10px}
+.template-category-picker button:hover{background:#493722}
+.custom-category-toggle{width:100%;text-align:left}
+body[data-studio-theme="light-theme"] .template-category-picker select{background:#fff;color:#24313a;border-color:#cbd5dc}
+body[data-studio-theme="light-theme"] .template-category-picker button{background:#fff;color:#8a5b17;border-color:#d8c39e}
