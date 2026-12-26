@@ -245,7 +245,7 @@
         $input[0].select(); document.execCommand('copy'); status('SOURCE COPIED');
       }
     });
-    $('#save').on('click', function () {
+    $('#save').off('click').on('click', function () {
       var blob = new Blob([$input.val()], {type:'text/plain;charset=utf-8'});
       var url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = mode === 'html' ? 'document.html' : 'pencode.txt';
