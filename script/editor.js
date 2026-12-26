@@ -4,28 +4,44 @@
   var TEMPLATE_KEY = 'ss13-paperwork-studio-templates-v1';
   var SETTINGS_KEY = 'ss13-paperwork-studio-settings-v1';
   var $input, mode = 'pencode', editingTemplateId = null, editingTemplateMode = 'pencode', builtins = {};
-  var legacyAddBlock = window.addBlock;
-  window.addBlock = function (type) {
-    if (mode !== 'html') { if (legacyAddBlock) legacyAddBlock(type); return; }
-    var tags = {
-      b:['<strong>','</strong>'], i:['<em>','</em>'], u:['<u>','</u>'],
-      center:['<div style="text-align:center">','</div>'],
-      list:['<ul><li>','</li></ul>'], table:['<table border="1"><tr><td>','</td></tr></table>'],
-      sign:['<span class="signature">','</span>'], large:['<span style="font-size:1.2em">','</span>'],
-      small:['<small>','</small>']
-    };
-    var pair = tags[type];
-    if (!pair && type === 'time') pair = ['<time>','</time>'];
-    if (!pair && type === 'date') pair = ['<time datetime="','">YYYY-MM-DD</time>'];
-    if (!pair) return;
-    var el = $input[0], start = el.selectionStart, end = el.selectionEnd, value = $input.val();
-    var selected = value.slice(start, end);
-    var replacement = pair[0] + selected + pair[1];
-    $input.val(value.slice(0, start) + replacement + value.slice(end)).trigger('input');
+  // Unified toolbar insertion: Pencode tags use the same cursor-aware path.
+  function insertAtCursor(openTag, closeTag) {
+    var el = $input && $input[0];
+    if (!el) return;
+    var start = el.selectionStart || 0, end = el.selectionEnd || 0;
+    var value = $input.val() || '', selected = value.slice(start, end);
+    var closing = closeTag || '';
+    var insertion = openTag + selected + closing;
+    $input.val(value.slice(0, start) + insertion + value.slice(end)).trigger('input');
     el.focus();
-    var caret = start + pair[0].length + selected.length + pair[1].length;
-    el.setSelectionRange(caret, caret);
+    var caretStart = start + openTag.length;
+    var caretEnd = caretStart + selected.length;
+    if (selected.length) el.setSelectionRange(caretStart, caretEnd);
+    else el.setSelectionRange(caretStart, caretStart);
+  }
+  window.addBlock = function (type) {
+    if (mode === 'html') {
+      var htmlTags = {
+        b:['<strong>','</strong>'], i:['<em>','</em>'], u:['<u>','</u>'],
+        center:['<div style="text-align:center">','</div>'],
+        list:['<ul><li>','</li></ul>'], table:['<table border="1"><tr><td>','</td></tr></table>'],
+        sign:['<span class="signature">','</span>'], large:['<span style="font-size:1.2em">','</span>'],
+        small:['<small>','</small>'], time:['<time>','</time>'], date:['<time datetime="">','</time>']
+      };
+      if (htmlTags[type]) insertAtCursor(htmlTags[type][0], htmlTags[type][1]);
+      return;
+    }
+    var tags = {
+      b:['[b]','[/b]'], i:['[i]','[/i]'], u:['[u]','[/u]'],
+      center:['[center]','[/center]'], list:['[list][*]','[/list]'],
+      table:['[table][row][cell]','[/table]'], time:['[time]',''],
+      date:['[date]',''], sign:['[sign]',''], large:['[large]','[/large]'],
+      small:['[small]','[/small]']
+    };
+    if (type === 'field') { insertAtCursor('[field]',''); return; }
+    if (tags[type]) insertAtCursor(tags[type][0], tags[type][1]);
   };
+  window.addField = function () { window.addBlock('field'); };
 
   function safeRead(key, fallback) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -102,31 +118,35 @@
       if (hasPen) content += '<span class="write-prompt" title="Players in-game can click this field to write on the paper">write</span>';
       $(this).html(content);
     });
-    // The original simulator also exposes the writing prompt at the end of the
-    // sheet. Keep it: it is the paper's final clickable writing area, not stray text.
-    var $end = $('#output .output-end');
-    if ($end.length) {
-      $end.html(hasPen ? '<span class="write-prompt output-write" title="Writing area">write</span>' : '');
-    }
+    // Keep the legacy trailing writing prompt inline; block display caused it
+    // to jump to a new line after the last text node.
+    $('#output .output-end').html(hasPen ? '<span class="write-prompt output-write" title="Writing area">write</span>' : '');
     if (typeof window.checkFieldCount === 'function') window.checkFieldCount();
     applyPenSettings();
     if ($.fn.tooltip) {
-      $('#output .write-prompt').tooltip({track:true});
+      $('#output .write-prompt').each(function () {
+        if (!$(this).data('ui-tooltip')) $(this).tooltip({track:true});
+      });
     }
-  }
-  window.updateFields = updateFields;
+  }  window.updateFields = updateFields;
 
   function applyPenSettings() {
     var p = getPenSettings();
-    $('#output .write-prompt, #output .sample-text')
-      .css({
-        'font-family': p.family,
-        'font-weight': p.weight,
-        'font-style': p.style,
-        'color': p.color
-      });
+    // Match the original simulator: pen style and ink colour affect the
+    // rendered paper, not merely the placeholder label.
+    $('#output, #output *').css({
+      'font-family': p.family,
+      'font-weight': p.weight,
+      'font-style': p.style,
+      'color': p.color
+    });
+    $('#output .write-prompt').css({
+      'display':'inline',
+      'white-space':'nowrap',
+      'text-decoration':'underline',
+      'cursor':'not-allowed'
+    });
   }
-
     function applyTheme(theme) {
     $('body').removeClass('dark-theme solarized-theme').addClass(theme === 'station' ? '' : theme);
     $('body').attr('data-studio-theme', theme || 'station');
