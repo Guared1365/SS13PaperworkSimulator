@@ -3,7 +3,7 @@
   var DRAFT_KEY = 'ss13-paperwork-studio-draft-v2';
   var TEMPLATE_KEY = 'ss13-paperwork-studio-templates-v1';
   var SETTINGS_KEY = 'ss13-paperwork-studio-settings-v1';
-  var $input, mode = 'pencode', editingTemplateId = null, builtins = {};
+  var $input, mode = 'pencode', editingTemplateId = null, editingTemplateMode = 'pencode', builtins = {};
 
   function safeRead(key, fallback) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -169,6 +169,7 @@
   function openTemplateEditor(id) {
     editingTemplateId = id || null;
     var item = id ? getCustomTemplates().filter(function (x) { return x.id === id; })[0] : null;
+    editingTemplateMode = item && item.mode ? item.mode : mode;
     $('#template-name').val(item ? item.name : '');
     $('#template-content').val(item ? item.content : ($input.val() || ''));
     $('#template-delete').toggle(!!item);
@@ -182,7 +183,7 @@
       id: editingTemplateId || ('tpl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
       name: name,
       content: $('#template-content').val(),
-      mode: mode
+      mode: editingTemplateMode || mode
     };
     var index = list.findIndex(function (x) { return x.id === editingTemplateId; });
     if (index >= 0) list[index] = item; else list.push(item);
@@ -218,7 +219,7 @@
 
     $('#editor-mode').on('change', function () {
       mode = $(this).val();
-      $('.mode-chip').text(mode.toUpperCase());
+      $('.mode-chip, .mode-select').attr('data-mode', mode).toggleClass('html-mode', mode === 'html');
       $('#input').attr('placeholder', mode === 'html' ? 'Write HTML markup here...' : 'Start writing your station paperwork...');
       $('.tool-button').prop('disabled', mode === 'html');
       window.run();
