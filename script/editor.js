@@ -2,6 +2,7 @@
 (function ($, window, document) {
   var DRAFT_KEY = 'ss13-paperwork-studio-draft-v2';
   var TEMPLATE_KEY = 'ss13-paperwork-studio-templates-v1';
+  var TEMPLATE_CATEGORIES_KEY = 'ss13-paperwork-studio-template-categories-v1';
   var SETTINGS_KEY = 'ss13-paperwork-studio-settings-v1';
   var $input, mode = 'pencode', editingTemplateId = null, editingTemplateMode = 'pencode', builtins = {};
   // Unified toolbar insertion: Pencode tags use the same cursor-aware path.
@@ -187,6 +188,41 @@
   }
 
   function getCustomTemplates() { return safeRead(TEMPLATE_KEY, []); }
+  function getTemplateCategories() {
+    var stored = safeRead(TEMPLATE_CATEGORIES_KEY, []);
+    var names = Array.isArray(stored) ? stored : [];
+    getCustomTemplates().forEach(function (item) {
+      if (item.category && names.indexOf(item.category) < 0) names.push(item.category);
+    });
+    return names;
+  }
+  function refreshCategorySelect(selected) {
+    var $select = $('#template-category-select').empty();
+    $('<option>').val('').text('Uncategorized').appendTo($select);
+    getTemplateCategories().sort(function(a,b){return a.localeCompare(b);}).forEach(function(name) {
+      $('<option>').val(name).text(name).appendTo($select);
+    });
+    $select.val(selected || '');
+  }
+  function createTemplateCategory() {
+    var name = window.prompt('Name the new template category:');
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { window.alert('Category name cannot be empty.'); return; }
+    var categories = safeRead(TEMPLATE_CATEGORIES_KEY, []);
+    if (!Array.isArray(categories)) categories = [];
+    if (categories.some(function(x){return x.toLowerCase() === name.toLowerCase();})) {
+      window.alert('A category with this name already exists.');
+      refreshCategorySelect(name); return;
+    }
+    categories.push(name);
+    if (!safeWrite(TEMPLATE_CATEGORIES_KEY, categories)) {
+      window.alert('Could not save categories in this browser.'); return;
+    }
+    refreshCategorySelect(name);
+    renderTemplateList();
+    status('TEMPLATE CATEGORY CREATED');
+  }
   function renderTemplateList() {
     var $list = $('#template').empty();
     function appendNode(name, value, parent) {
@@ -197,9 +233,7 @@
           $.get('./templates/' + value, function (data) {
             $input.val(data).trigger('input');
             $('#editor-mode').val('pencode').trigger('change');
-            window.run();
-            closeTemplateList();
-            status('TEMPLATE LOADED');
+            window.run(); closeTemplateList(); status('TEMPLATE LOADED');
           }, 'text').fail(function () { status('TEMPLATE COULD NOT BE LOADED'); });
         });
         $li.append($item);
@@ -213,25 +247,41 @@
       parent.append($li);
     }
     Object.keys(builtins).forEach(function (key) { appendNode(key, builtins[key], $list); });
+
     var custom = getCustomTemplates();
-    if (custom.length) {
+    var categories = getTemplateCategories();
+    var groups = {};
+    custom.forEach(function(item) {
+      var category = item.category || '';
+      if (!groups[category]) groups[category] = [];
+      groups[category].push(item);
+    });
+    categories.forEach(function(category) {
+      if (!groups[category]) groups[category] = [];
+    });
+    Object.keys(groups).sort(function(a,b) {
+      if (!a) return 1; if (!b) return -1; return a.localeCompare(b);
+    }).forEach(function(category) {
+      var items = groups[category];
       var $groupLi = $('<li class="custom-template-group">');
-      var $group = $('<div class="template-category">').text('MY TEMPLATES');
-      var $customList = $('<ul class="template-sublist">');
-      custom.forEach(function (item) {
+      var $heading = $('<button type="button" class="template-group custom-category-toggle">')
+        .text((category || 'UNCATEGORIZED') + ' (' + items.length + ')  ▸');
+      var $customList = $('<ul class="template-sublist">').hide();
+      items.forEach(function(item) {
         var $li = $('<li class="custom-template-row">');
         var $open = $('<button type="button" class="template-item">').text(item.name);
-        $open.on('click', function () {
+        $open.on('click', function() {
           $input.val(item.content).trigger('input');
           $('#editor-mode').val(item.mode || 'pencode').trigger('change');
           window.run(); closeTemplateList(); status('PERSONAL TEMPLATE LOADED');
         });
         var $edit = $('<button type="button" class="template-edit" title="Edit template"><i class="fas fa-pen"></i></button>');
-        $edit.on('click', function (e) { e.stopPropagation(); openTemplateEditor(item.id); });
+        $edit.on('click', function(e) { e.stopPropagation(); openTemplateEditor(item.id); });
         $li.append($open, $edit); $customList.append($li);
       });
-      $groupLi.append($group, $customList); $list.append($groupLi);
-    }
+      $heading.on('click', function() { $customList.toggle(); });
+      $groupLi.append($heading, $customList); $list.append($groupLi);
+    });
   }
   function openTemplateList() {
     var $list = $('#template');
@@ -246,10 +296,11 @@
 
   function openTemplateEditor(id) {
     editingTemplateId = id || null;
-    var item = id ? getCustomTemplates().filter(function (x) { return x.id === id; })[0] : null;
+    var item = id ? getCustomTemplates().filter(function(x) { return x.id === id; })[0] : null;
     editingTemplateMode = item && item.mode ? item.mode : mode;
     $('#template-name').val(item ? item.name : '');
     $('#template-content').val(item ? item.content : ($input.val() || ''));
+    refreshCategorySelect(item ? item.category : '');
     $('#template-delete').toggle(!!item);
     $('#template-dialog').dialog('open');
   }
@@ -261,20 +312,20 @@
       id: editingTemplateId || ('tpl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
       name: name,
       content: $('#template-content').val(),
-      mode: editingTemplateMode || mode
+      mode: editingTemplateMode || mode,
+      category: $('#template-category-select').val() || ''
     };
-    var index = list.findIndex(function (x) { return x.id === editingTemplateId; });
+    var index = list.findIndex(function(x) { return x.id === editingTemplateId; });
     if (index >= 0) list[index] = item; else list.push(item);
     if (!safeWrite(TEMPLATE_KEY, list)) { window.alert('Could not save templates. Browser storage may be full or disabled.'); return; }
     $('#template-dialog').dialog('close'); renderTemplateList(); status('PERSONAL TEMPLATE SAVED');
   }
   function deleteTemplate() {
     if (!editingTemplateId || !window.confirm('Delete this personal template?')) return;
-    var list = getCustomTemplates().filter(function (x) { return x.id !== editingTemplateId; });
+    var list = getCustomTemplates().filter(function(x) { return x.id !== editingTemplateId; });
     safeWrite(TEMPLATE_KEY, list);
     $('#template-dialog').dialog('close'); renderTemplateList(); status('TEMPLATE DELETED');
   }
-
   // Used by the legacy pen.js startup hash loader. Keep it local and safe.
   window.loadFile = function (filename) {
     if (!filename) return;
@@ -290,6 +341,7 @@
     $('#load').on('click', function (e) { e.preventDefault(); openTemplateList(); });
     $('#manage-templates').on('click', function () { openTemplateEditor(null); });
     $('#template-save').on('click', saveTemplate);
+    $('#template-add-category').on('click', createTemplateCategory);
     $('#template-cancel').on('click', function () { $('#template-dialog').dialog('close'); });
     $('#template-delete').on('click', deleteTemplate);
     $('#input').on('click', closeTemplateList);
