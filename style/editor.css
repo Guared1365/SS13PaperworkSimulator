@@ -30,7 +30,7 @@ body[data-studio-theme="solarized-theme"] .tool-button,body[data-studio-theme="s
 /* Keep the original simulator's trailing write affordance in the text flow. */
 #output .output-end{display:inline!important;margin:0!important;padding:0!important;white-space:nowrap}
 #output .output-write{display:inline!important;white-space:nowrap;vertical-align:baseline}
-#output .paper_field{display:inline!important;white-space:nowrap;vertical-align:baseline;min-height:0}
+#output .paper_field{display:inline-block!important;min-width:90px;white-space:nowrap;vertical-align:baseline;min-height:17px}
 #output .paper_field .write-prompt,#output .paper_field .sample-text{display:inline!important;white-space:nowrap}
 
 /* Light / Paper theme */
