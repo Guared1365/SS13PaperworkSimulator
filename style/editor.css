@@ -23,7 +23,7 @@ body[data-studio-theme="solarized-theme"] .tool-button,body[data-studio-theme="s
 #template-dialog .ui-dialog-titlebar,#settings-dialog .ui-dialog-titlebar{background:#22323e}
 
 /* Handwriting preview presets */
-#output .write-prompt{display:inline-block;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;white-space:nowrap;line-height:1.25}
+#output .write-prompt{display:inline-block;text-decoration:none;white-space:nowrap;line-height:1.25}
 #output .output-write{margin-left:2px}
 #output .sample-text{font-style:italic}
 
