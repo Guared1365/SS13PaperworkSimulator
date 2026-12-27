@@ -87,7 +87,6 @@
   window.run = function () {
     var source = $input.val() || '';
     $('#output').html(mode === 'html' ? sanitizeHTML(source) : processText(source));
-    $('#output span.sig').css({'font-family':'Georgia, "Times New Roman", serif','font-style':'italic','font-weight':'600','letter-spacing':'.2px','text-decoration':'underline','text-decoration-style':'solid','text-underline-offset':'3px'});
     updateFields();
     applyPenSettings();
   };
@@ -135,21 +134,22 @@
     var p = getPenSettings();
     // Match the original simulator: pen style and ink colour affect the
     // rendered paper, not merely the placeholder label.
-    $('#output, #output *').not('span.sig').css({
+    // Apply handwriting defaults only to the paper container. Applying these
+    // styles to every descendant overrides semantic formatting such as bold,
+    // italic, headings and the large/small text spans.
+    $('#output').css({
       'font-family': p.family,
       'font-weight': p.weight,
       'font-style': p.style,
       'color': p.color
     });
-    // [sign] is a semantic signature marker, not ordinary handwriting: preserve
-    // its distinct italic serif treatment regardless of selected pen preset.
+    // Signatures use a distinct script-like typeface, without forced bold,
+    // italic or underline decoration.
     $('#output span.sig').css({
-      'font-family':'Georgia, "Times New Roman", serif',
-      'font-style':'italic',
-      'font-weight':'600',
-      'letter-spacing':'.2px',
-      'text-decoration':'underline',
-      'text-underline-offset':'3px'
+      'font-family':'"Segoe Script", "Brush Script MT", cursive',
+      'font-style':'normal',
+      'font-weight':'400',
+      'text-decoration':'none'
     });
     $('#output .write-prompt').css({
       'display':'inline',
