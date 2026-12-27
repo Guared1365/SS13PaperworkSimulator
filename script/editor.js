@@ -154,7 +154,7 @@
     $('#output .write-prompt').css({
       'display':'inline',
       'white-space':'nowrap',
-      'text-decoration':'underline',
+      'text-decoration':'none',
       'cursor':'not-allowed'
     });
   }
